@@ -1,0 +1,23 @@
+add_package:
+  fields:
+    carrier:
+      required: true
+      selector:
+        select:
+          options: [dhl, ups, postnl, gls, dpd]
+    tracking_number:
+      required: true
+      selector:
+        text:
+    postal_code:
+      selector:
+        text:
+    name:
+      selector:
+        text:
+remove_package:
+  fields:
+    tracking_number:
+      required: true
+      selector:
+        text:

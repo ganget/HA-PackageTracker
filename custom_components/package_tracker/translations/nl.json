@@ -1,0 +1,40 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Package Tracker",
+        "description": "Vul de gegevens in van de vervoerders die je wilt gebruiken. Laat leeg om over te slaan.",
+        "data": {
+          "dhl_api_key": "DHL API-sleutel",
+          "ups_client_id": "UPS client-ID",
+          "ups_client_secret": "UPS client-geheim"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Package Tracker is al ingesteld"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pre_transit": {
+        "name": "Aangemeld"
+      },
+      "in_transit": {
+        "name": "Onderweg"
+      },
+      "out_for_delivery": {
+        "name": "Wordt bezorgd"
+      },
+      "ready_for_pickup": {
+        "name": "Klaar om op te halen"
+      },
+      "delivered": {
+        "name": "Bezorgd"
+      },
+      "exception": {
+        "name": "Probleem"
+      }
+    }
+  }
+}
