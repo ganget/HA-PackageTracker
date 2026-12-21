@@ -3,16 +3,116 @@
     "step": {
       "user": {
         "title": "Package Tracker",
-        "description": "Enter credentials for the carriers you want to use. Leave a carrier empty to skip it.",
+        "description": "Add credentials for the carriers you want to use. PostNL works without credentials. Leave a field empty to skip that carrier.",
         "data": {
           "dhl_api_key": "DHL API key",
           "ups_client_id": "UPS client ID",
-          "ups_client_secret": "UPS client secret"
+          "ups_client_secret": "UPS client secret",
+          "track17_api_key": "17TRACK API key"
+        },
+        "data_description": {
+          "dhl_api_key": "Free key from developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "From developer.ups.com (Tracking API).",
+          "ups_client_secret": "From developer.ups.com.",
+          "track17_api_key": "Optional, experimental. Enables GLS and DPD through 17TRACK."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate",
+        "description": "A carrier rejected your credentials. Enter new ones.",
+        "data": {
+          "dhl_api_key": "DHL API key",
+          "ups_client_id": "UPS client ID",
+          "ups_client_secret": "UPS client secret",
+          "track17_api_key": "17TRACK API key"
+        },
+        "data_description": {
+          "dhl_api_key": "Free key from developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "From developer.ups.com (Tracking API).",
+          "ups_client_secret": "From developer.ups.com.",
+          "track17_api_key": "Optional, experimental. Enables GLS and DPD through 17TRACK."
+        }
+      },
+      "reconfigure": {
+        "title": "Update credentials",
+        "description": "Add credentials for the carriers you want to use. PostNL works without credentials. Leave a field empty to skip that carrier.",
+        "data": {
+          "dhl_api_key": "DHL API key",
+          "ups_client_id": "UPS client ID",
+          "ups_client_secret": "UPS client secret",
+          "track17_api_key": "17TRACK API key"
+        },
+        "data_description": {
+          "dhl_api_key": "Free key from developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "From developer.ups.com (Tracking API).",
+          "ups_client_secret": "From developer.ups.com.",
+          "track17_api_key": "Optional, experimental. Enables GLS and DPD through 17TRACK."
         }
       }
     },
+    "error": {
+      "invalid_auth": "These credentials were rejected.",
+      "cannot_connect": "Could not reach the carrier. Try again later.",
+      "ups_incomplete": "Enter both the UPS client ID and secret."
+    },
     "abort": {
-      "already_configured": "Package Tracker is already set up"
+      "reauth_successful": "Credentials updated.",
+      "reconfigure_successful": "Credentials updated."
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "initiate_flow": {
+        "user": "Add parcel"
+      },
+      "entry_type": "Parcel",
+      "step": {
+        "user": {
+          "title": "Add parcel",
+          "description": "Only carriers you configured are listed. PostNL always needs the recipient's postal code.",
+          "data": {
+            "carrier": "Carrier",
+            "tracking_number": "Tracking number",
+            "postal_code": "Postal code",
+            "name": "Name"
+          },
+          "data_description": {
+            "postal_code": "Recipient postal code (required for PostNL, optional for DHL).",
+            "name": "Friendly name, e.g. \"New shoes\"."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Enter a tracking number.",
+        "postal_code_required": "PostNL needs the recipient's postal code.",
+        "already_configured": "This parcel is already being tracked."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Package Tracker options",
+        "data": {
+          "keep_delivered_days": "Keep delivered parcels for (days)",
+          "quiet_hours": "Quiet hours"
+        },
+        "data_description": {
+          "keep_delivered_days": "Delivered parcels are removed after this many days.",
+          "quiet_hours": "Do not poll carriers between 00:00 and 06:00 local time (new parcels are still checked once)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "postnl": "PostNL",
+        "dhl": "DHL",
+        "ups": "UPS",
+        "gls": "GLS",
+        "dpd": "DPD"
+      }
     }
   },
   "entity": {
@@ -34,7 +134,95 @@
       },
       "exception": {
         "name": "Exception"
+      },
+      "next_delivery": {
+        "name": "Next delivery"
+      },
+      "parcel_status": {
+        "name": "Status",
+        "state": {
+          "pre_transit": "Pre-transit",
+          "in_transit": "In transit",
+          "out_for_delivery": "Out for delivery",
+          "ready_for_pickup": "Ready for pickup",
+          "delivered": "Delivered",
+          "exception": "Exception",
+          "unknown": "Unknown"
+        }
+      },
+      "parcel_eta": {
+        "name": "Estimated delivery"
       }
+    },
+    "binary_sensor": {
+      "arriving_today": {
+        "name": "Arriving today"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Deliveries"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    }
+  },
+  "services": {
+    "add_package": {
+      "name": "Add parcel",
+      "description": "Start tracking a parcel.",
+      "fields": {
+        "carrier": {
+          "name": "Carrier",
+          "description": "The carrier that delivers it."
+        },
+        "tracking_number": {
+          "name": "Tracking number",
+          "description": "The carrier's tracking number."
+        },
+        "postal_code": {
+          "name": "Postal code",
+          "description": "Recipient postal code (required for PostNL, optional for DHL)."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Friendly name, e.g. \"New shoes\"."
+        }
+      }
+    },
+    "remove_package": {
+      "name": "Remove parcel",
+      "description": "Stop tracking a parcel.",
+      "fields": {
+        "tracking_number": {
+          "name": "Tracking number",
+          "description": "The carrier's tracking number."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh now",
+      "description": "Check all undelivered parcels immediately."
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "Package Tracker is not set up."
+    },
+    "carrier_not_configured": {
+      "message": "No credentials are configured for {carrier}."
+    },
+    "postal_code_required": {
+      "message": "PostNL needs the recipient's postal code."
+    },
+    "parcel_exists": {
+      "message": "This parcel is already being tracked."
+    },
+    "parcel_not_found": {
+      "message": "No tracked parcel has that tracking number."
     }
   }
 }

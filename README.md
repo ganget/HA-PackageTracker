@@ -1,29 +1,118 @@
-# Package Tracker (Home Assistant)
+<p align="center"><img src="custom_components/package_tracker/brand/icon@2x.png" width="160" alt="Package Tracker"></p>
 
-Track parcels from DHL and UPS (official APIs), PostNL (unofficial public endpoint) and GLS/DPD (stubs, to be implemented).
+# Package Tracker for Home Assistant
 
-## Install via HACS
-HACS → ⋮ → Custom repositories → add this repo as **Integration**, install, restart,
-then Settings → Devices & services → Add integration → Package Tracker.
+Track your parcels from **PostNL, DHL and UPS** (and GLS/DPD through an optional aggregator) straight in Home Assistant, with a sensor per parcel, a delivery calendar and push notifications.
 
-## Add a parcel
-Developer tools → Actions → `package_tracker.add_package`
-(carrier, tracking_number, optional postal_code and name).
-**PostNL requires the recipient's postal code** (no credentials needed). PostNL uses an unofficial endpoint, so it may break without notice.
+> **Status:** v0.2.0. Tested against Home Assistant 2026.2 with a mocked carrier backend (35 tests).
+> It has **not** yet been run against live carrier APIs, so check the debug log on your first real parcels.
 
-## Notifications
-The integration fires `package_tracker_status_changed`:
+## Install
+
+1. HACS → ⋮ → **Custom repositories** → add this repository, category **Integration**.
+2. Download **Package Tracker**, restart Home Assistant.
+3. **Settings → Devices & services → Add integration → Package Tracker**.
+
+Requires Home Assistant 2026.2 or newer (uses config subentries). The icon is shown by Home Assistant 2026.3+; the HACS store itself does not display custom-integration icons yet.
+
+## Set up carriers
+
+| Carrier | How it works | What you need |
+|---|---|---|
+| **DHL** | Official *Shipment Tracking - Unified* API | Free API key from developer.dhl.com |
+| **UPS** | Official Tracking API (OAuth2) | Client ID + secret from developer.ups.com |
+| **PostNL** | Public track & trace endpoint (**unofficial**) | Nothing, but every parcel needs the **recipient's postal code** |
+| **GLS / DPD** | Both only offer tracking APIs to shippers, and their public pages are bot-protected. Optional **17TRACK** fallback (**experimental**) | 17TRACK API key |
+
+Credentials are tested when you save them. If a key stops working later, Home Assistant asks you to re-authenticate. You can change credentials anytime via **Reconfigure**.
+
+## Add parcels
+
+**In the UI:** Package Tracker → **Add parcel** (carrier, tracking number, postal code for PostNL, optional name).
+Each parcel becomes its own device, so you can remove it like any other device.
+
+**By action** (for automations / scripts): `package_tracker.add_package`, `package_tracker.remove_package`, `package_tracker.refresh`.
 
 ```yaml
-alias: Package status push
+action: package_tracker.add_package
+data:
+  carrier: postnl
+  tracking_number: 3SABCD123456789
+  postal_code: 1234 AB
+  name: New shoes
+```
+
+## Entities
+
+Per parcel: **Status** (enum sensor with attributes: carrier, tracking number, description, location, last event) and **Estimated delivery** (timestamp).
+
+Overall: a count sensor per status, **Next delivery**, **Arriving today** (binary sensor), a **Deliveries** calendar and a **Refresh now** button.
+
+## Notifications
+
+The integration fires events you can use in any automation:
+
+| Event | When |
+|---|---|
+| `package_tracker_status_changed` | any status change (`old_status`, `new_status`) |
+| `package_tracker_out_for_delivery` | a parcel goes out for delivery |
+| `package_tracker_delivered` | a parcel is delivered |
+| `package_tracker_eta_changed` | the expected time changes (`old_eta`, `new_eta`) |
+
+All events carry `name`, `carrier`, `tracking_number`, `description`, `location`, `eta`.
+The first successful check of a new parcel is silent, so adding a parcel does not trigger a notification.
+
+**Blueprint:** import `blueprints/automation/package_tracker/notify.yaml` (Settings → Automations → Blueprints → Import) and pick your phone.
+
+Or by hand:
+
+```yaml
+alias: Package delivered
 triggers:
   - trigger: event
-    event_type: package_tracker_status_changed
+    event_type: package_tracker_delivered
 actions:
-  - action: notify.mobile_app_samsung_a56
+  - action: notify.mobile_app_your_phone
     data:
       title: "📦 {{ trigger.event.data.name }}"
-      message: >
-        {{ trigger.event.data.new_status | replace('_', ' ') | capitalize }}
-        {% if trigger.event.data.location %}({{ trigger.event.data.location }}){% endif %}
+      message: Delivered
 ```
+
+## Smart polling
+
+Carriers have limits, so each parcel is only polled when it is due:
+
+| Parcel status | Checked every |
+|---|---|
+| Out for delivery | 15 min |
+| In transit | 45 min |
+| Ready for pickup / exception | 60 min |
+| Pre-transit / unknown | 90 min |
+| Delivered | never (removed after 3 days by default) |
+
+- **DHL budget:** at most 240 calls per day (the free tier allows 250). Polling pauses until the next day when it is used up.
+- **Quiet hours** (default on): no polling from 00:00 to 06:00 local time, except one first check for a newly added parcel.
+- **Back-off:** failing carriers are retried after 30 min, then 1 h, 2 h … up to 6 h. A failure is logged once, not every cycle.
+- **Rate limits:** a carrier that answers *429* is paused for an hour.
+- **Options:** change how long delivered parcels are kept and turn quiet hours off (Configure on the integration).
+
+## Troubleshooting
+
+- Enable debug logging: `logger: logs: custom_components.package_tracker: debug`. PostNL raw responses and unmapped status texts are logged.
+- **Download diagnostics** from the integration page; tracking numbers, postal codes, names and keys are redacted.
+- PostNL status texts are matched in Dutch. If a parcel shows the wrong status, open an issue with the debug line.
+- PostNL, GLS/DPD (via 17TRACK) rely on endpoints that are not officially supported and can change without notice.
+
+## Development
+
+```bash
+pip install -r requirements_test.txt
+pytest
+```
+
+The icon source is `design/icon.svg`; PNGs live in `custom_components/package_tracker/brand/`.
+
+## Changelog
+
+**0.2.0** – parcels as config subentries (UI add/remove), credential validation, re-authentication and reconfigure, smart polling with budget/back-off/quiet hours, per-parcel sensors, next delivery, arriving today, calendar, refresh button, specific events, notification blueprint, diagnostics, translations (EN/NL), icon, CI, tests, optional 17TRACK fallback for GLS/DPD.
+**0.1.0** – first scaffold (DHL, UPS, PostNL).

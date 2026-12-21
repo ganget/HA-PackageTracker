@@ -13,17 +13,31 @@ import re
 from aiohttp import ClientError, ClientSession
 from homeassistant.util import dt as dt_util
 
-from .base import NotFound, Provider, ProviderError, Status, TrackingResult
+from .base import (
+    NotFound,
+    Provider,
+    ProviderError,
+    RateLimited,
+    Status,
+    TrackingResult,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 URL = "https://jouw.postnl.nl/track-and-trace/api/trackAndTrace/{barcode}-{country}-{postcode}"
-HEADERS = {"User-Agent": "HomeAssistant-PackageTracker/0.1", "Accept": "application/json"}
+HEADERS = {"User-Agent": "HomeAssistant-PackageTracker/0.2", "Accept": "application/json"}
 
 # Dutch status-message fragments (language=nl). Checked in this order.
-EXCEPTION_HINTS = ("niet bezorgd", "niet thuis", "kon niet", "not delivered")
+PICKUP_HINTS = ("ligt klaar bij", "klaar om op te halen")
+EXCEPTION_HINTS = ("niet bezorgd", "niet thuis", "kon niet", "not delivered", "retour", "teruggestuurd")
 PRE_TRANSIT_HINTS = ("aangemeld", "nog niet ontvangen", "not yet received", "pre-alert")
-OUT_FOR_DELIVERY_HINTS = ("bezorger", "vandaag bezorgd", "wordt vandaag", "out for delivery")
+OUT_FOR_DELIVERY_HINTS = (
+    "bezorger",
+    "vandaag bezorgd",
+    "wordt vandaag",
+    "onderweg naar het bezorgadres",
+    "out for delivery",
+)
 
 
 def _status(item: dict) -> Status:
@@ -35,6 +49,8 @@ def _status(item: dict) -> Status:
     msg = ((item.get("statusPhase") or {}).get("message") or "").lower()
     if not msg:
         return Status.UNKNOWN
+    if any(h in msg for h in PICKUP_HINTS):
+        return Status.READY_FOR_PICKUP
     if any(h in msg for h in EXCEPTION_HINTS):
         return Status.EXCEPTION
     if any(h in msg for h in PRE_TRANSIT_HINTS):
@@ -44,7 +60,7 @@ def _status(item: dict) -> Status:
     return Status.IN_TRANSIT
 
 
-def _latest_observation(item: dict) -> tuple[str | None, object | None]:
+def _latest_observation(item: dict):
     """Newest (description, datetime) from the event list, if present."""
     best_desc, best_ts = None, None
     for obs in item.get("observations") or []:
@@ -76,7 +92,7 @@ class PostNLProvider(Provider):
                 if resp.status in (400, 404):
                     raise NotFound(barcode)
                 if resp.status in (403, 429):
-                    raise ProviderError(f"PostNL: blocked or rate limited ({resp.status})")
+                    raise RateLimited(f"PostNL: blocked or rate limited ({resp.status})")
                 resp.raise_for_status()
                 data = await resp.json(content_type=None)
         except ClientError as err:
@@ -89,12 +105,15 @@ class PostNLProvider(Provider):
 
         _LOGGER.debug("PostNL raw item for %s: %s", barcode, item)
 
+        status = _status(item)
         message = (item.get("statusPhase") or {}).get("message")
+        if status == Status.UNKNOWN or (status == Status.IN_TRANSIT and message):
+            _LOGGER.debug("PostNL status message %r mapped to %s", message, status)
         obs_desc, obs_ts = _latest_observation(item)
         eta_raw = (item.get("eta") or {}).get("start")
         delivered_raw = item.get("deliveryDate")
         return TrackingResult(
-            status=_status(item),
+            status=status,
             description=message or obs_desc,
             location=None,
             updated=obs_ts

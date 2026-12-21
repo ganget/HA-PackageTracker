@@ -1,0 +1,36 @@
+{
+  "entity": {
+    "sensor": {
+      "pre_transit": {"default": "mdi:package-variant-closed-plus"},
+      "in_transit": {"default": "mdi:truck-fast"},
+      "out_for_delivery": {"default": "mdi:truck-delivery"},
+      "ready_for_pickup": {"default": "mdi:store-marker"},
+      "delivered": {"default": "mdi:package-variant-closed-check"},
+      "exception": {"default": "mdi:package-variant-closed-remove"},
+      "next_delivery": {"default": "mdi:clock-fast"},
+      "parcel_status": {
+        "default": "mdi:package-variant",
+        "state": {
+          "pre_transit": "mdi:package-variant-closed-plus",
+          "in_transit": "mdi:truck-fast",
+          "out_for_delivery": "mdi:truck-delivery",
+          "ready_for_pickup": "mdi:store-marker",
+          "delivered": "mdi:package-variant-closed-check",
+          "exception": "mdi:package-variant-closed-remove",
+          "unknown": "mdi:package-variant"
+        }
+      },
+      "parcel_eta": {"default": "mdi:calendar-clock"}
+    },
+    "binary_sensor": {
+      "arriving_today": {"default": "mdi:package-variant-closed", "state": {"on": "mdi:truck-delivery"}}
+    },
+    "calendar": {"deliveries": {"default": "mdi:calendar-month"}},
+    "button": {"refresh": {"default": "mdi:refresh"}}
+  },
+  "services": {
+    "add_package": {"service": "mdi:package-variant-plus"},
+    "remove_package": {"service": "mdi:package-variant-minus"},
+    "refresh": {"service": "mdi:refresh"}
+  }
+}

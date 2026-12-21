@@ -8,7 +8,15 @@ from datetime import datetime
 from aiohttp import BasicAuth, ClientError, ClientSession
 from homeassistant.util import dt as dt_util
 
-from .base import NotFound, Provider, ProviderError, Status, TrackingResult
+from .base import (
+    AuthError,
+    NotFound,
+    Provider,
+    ProviderError,
+    RateLimited,
+    Status,
+    TrackingResult,
+)
 
 BASE = "https://onlinetools.ups.com"
 
@@ -33,6 +41,9 @@ class UPSProvider(Provider):
         self._token: str | None = None
         self._expires = 0.0
 
+    async def validate(self) -> None:
+        await self._get_token()
+
     async def _get_token(self) -> str:
         if self._token and time.time() < self._expires - 60:
             return self._token
@@ -42,8 +53,8 @@ class UPSProvider(Provider):
                 data={"grant_type": "client_credentials"},
                 auth=self._auth,
             ) as resp:
-                if resp.status in (400, 401):
-                    raise ProviderError("UPS: invalid client credentials")
+                if resp.status in (400, 401, 403):
+                    raise AuthError("UPS: invalid client credentials")
                 resp.raise_for_status()
                 data = await resp.json()
         except ClientError as err:
@@ -66,8 +77,11 @@ class UPSProvider(Provider):
             ) as resp:
                 if resp.status == 404:
                     raise NotFound(tracking_number)
+                if resp.status == 401:
+                    self._token = None  # expired token: refresh on the next try
+                    raise ProviderError("UPS: token rejected, will retry")
                 if resp.status == 429:
-                    raise ProviderError("UPS: rate limit reached")
+                    raise RateLimited("UPS: rate limit reached")
                 resp.raise_for_status()
                 data = await resp.json()
         except ClientError as err:
@@ -86,7 +100,7 @@ class UPSProvider(Provider):
             try:
                 updated = dt_util.as_utc(
                     datetime.strptime(activity["date"] + activity["time"], "%Y%m%d%H%M%S")
-                    .replace(tzinfo=dt_util.DEFAULT_TIME_ZONE)
+                    .replace(tzinfo=dt_util.get_default_time_zone())
                 )
             except ValueError:
                 pass

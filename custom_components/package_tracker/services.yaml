@@ -2,22 +2,29 @@ add_package:
   fields:
     carrier:
       required: true
+      example: postnl
       selector:
         select:
-          options: [dhl, ups, postnl, gls, dpd]
+          options: [postnl, dhl, ups, gls, dpd]
+          translation_key: carrier
     tracking_number:
       required: true
+      example: 3SABCD123456789
       selector:
         text:
     postal_code:
+      example: 1234AB
       selector:
         text:
     name:
+      example: New shoes
       selector:
         text:
 remove_package:
   fields:
     tracking_number:
       required: true
+      example: 3SABCD123456789
       selector:
         text:
+refresh:

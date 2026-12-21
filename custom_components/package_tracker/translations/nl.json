@@ -3,16 +3,116 @@
     "step": {
       "user": {
         "title": "Package Tracker",
-        "description": "Vul de gegevens in van de vervoerders die je wilt gebruiken. Laat leeg om over te slaan.",
+        "description": "Voer de gegevens in van de vervoerders die je wilt gebruiken. PostNL werkt zonder inloggegevens. Laat een veld leeg om een vervoerder over te slaan.",
         "data": {
           "dhl_api_key": "DHL API-sleutel",
           "ups_client_id": "UPS client-ID",
-          "ups_client_secret": "UPS client-geheim"
+          "ups_client_secret": "UPS client-geheim",
+          "track17_api_key": "17TRACK API-sleutel"
+        },
+        "data_description": {
+          "dhl_api_key": "Gratis sleutel van developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "Van developer.ups.com (Tracking API).",
+          "ups_client_secret": "Van developer.ups.com.",
+          "track17_api_key": "Optioneel, experimenteel. Schakelt GLS en DPD in via 17TRACK."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw verifiëren",
+        "description": "Een vervoerder heeft je gegevens geweigerd. Voer nieuwe in.",
+        "data": {
+          "dhl_api_key": "DHL API-sleutel",
+          "ups_client_id": "UPS client-ID",
+          "ups_client_secret": "UPS client-geheim",
+          "track17_api_key": "17TRACK API-sleutel"
+        },
+        "data_description": {
+          "dhl_api_key": "Gratis sleutel van developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "Van developer.ups.com (Tracking API).",
+          "ups_client_secret": "Van developer.ups.com.",
+          "track17_api_key": "Optioneel, experimenteel. Schakelt GLS en DPD in via 17TRACK."
+        }
+      },
+      "reconfigure": {
+        "title": "Gegevens bijwerken",
+        "description": "Voer de gegevens in van de vervoerders die je wilt gebruiken. PostNL werkt zonder inloggegevens. Laat een veld leeg om een vervoerder over te slaan.",
+        "data": {
+          "dhl_api_key": "DHL API-sleutel",
+          "ups_client_id": "UPS client-ID",
+          "ups_client_secret": "UPS client-geheim",
+          "track17_api_key": "17TRACK API-sleutel"
+        },
+        "data_description": {
+          "dhl_api_key": "Gratis sleutel van developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "Van developer.ups.com (Tracking API).",
+          "ups_client_secret": "Van developer.ups.com.",
+          "track17_api_key": "Optioneel, experimenteel. Schakelt GLS en DPD in via 17TRACK."
         }
       }
     },
+    "error": {
+      "invalid_auth": "Deze gegevens zijn geweigerd.",
+      "cannot_connect": "Vervoerder niet bereikbaar. Probeer het later opnieuw.",
+      "ups_incomplete": "Vul zowel UPS client-ID als geheim in."
+    },
     "abort": {
-      "already_configured": "Package Tracker is al ingesteld"
+      "reauth_successful": "Gegevens bijgewerkt.",
+      "reconfigure_successful": "Gegevens bijgewerkt."
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "initiate_flow": {
+        "user": "Pakket toevoegen"
+      },
+      "entry_type": "Pakket",
+      "step": {
+        "user": {
+          "title": "Pakket toevoegen",
+          "description": "Alleen vervoerders die je hebt ingesteld staan in de lijst. PostNL heeft altijd de postcode van de ontvanger nodig.",
+          "data": {
+            "carrier": "Vervoerder",
+            "tracking_number": "Trackingnummer",
+            "postal_code": "Postcode",
+            "name": "Naam"
+          },
+          "data_description": {
+            "postal_code": "Postcode van de ontvanger (verplicht voor PostNL, optioneel voor DHL).",
+            "name": "Herkenbare naam, bijv. \"Nieuwe schoenen\"."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Voer een trackingnummer in.",
+        "postal_code_required": "PostNL heeft de postcode van de ontvanger nodig.",
+        "already_configured": "Dit pakket wordt al gevolgd."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties Package Tracker",
+        "data": {
+          "keep_delivered_days": "Bezorgde pakketten bewaren (dagen)",
+          "quiet_hours": "Stille uren"
+        },
+        "data_description": {
+          "keep_delivered_days": "Bezorgde pakketten worden na zoveel dagen verwijderd.",
+          "quiet_hours": "Vraag vervoerders niet op tussen 00:00 en 06:00 lokale tijd (nieuwe pakketten worden wel eenmalig gecontroleerd)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "postnl": "PostNL",
+        "dhl": "DHL",
+        "ups": "UPS",
+        "gls": "GLS",
+        "dpd": "DPD"
+      }
     }
   },
   "entity": {
@@ -34,7 +134,95 @@
       },
       "exception": {
         "name": "Probleem"
+      },
+      "next_delivery": {
+        "name": "Volgende bezorging"
+      },
+      "parcel_status": {
+        "name": "Status",
+        "state": {
+          "pre_transit": "Aangemeld",
+          "in_transit": "Onderweg",
+          "out_for_delivery": "Wordt bezorgd",
+          "ready_for_pickup": "Klaar om op te halen",
+          "delivered": "Bezorgd",
+          "exception": "Probleem",
+          "unknown": "Onbekend"
+        }
+      },
+      "parcel_eta": {
+        "name": "Verwachte bezorging"
       }
+    },
+    "binary_sensor": {
+      "arriving_today": {
+        "name": "Komt vandaag"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Bezorgingen"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Nu verversen"
+      }
+    }
+  },
+  "services": {
+    "add_package": {
+      "name": "Pakket toevoegen",
+      "description": "Begin met het volgen van een pakket.",
+      "fields": {
+        "carrier": {
+          "name": "Vervoerder",
+          "description": "De vervoerder die het bezorgt."
+        },
+        "tracking_number": {
+          "name": "Trackingnummer",
+          "description": "Het trackingnummer van de vervoerder."
+        },
+        "postal_code": {
+          "name": "Postcode",
+          "description": "Postcode van de ontvanger (verplicht voor PostNL, optioneel voor DHL)."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Herkenbare naam, bijv. \"Nieuwe schoenen\"."
+        }
+      }
+    },
+    "remove_package": {
+      "name": "Pakket verwijderen",
+      "description": "Stop met het volgen van een pakket.",
+      "fields": {
+        "tracking_number": {
+          "name": "Trackingnummer",
+          "description": "Het trackingnummer van de vervoerder."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Nu verversen",
+      "description": "Controleer direct alle onbezorgde pakketten."
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "Package Tracker is niet ingesteld."
+    },
+    "carrier_not_configured": {
+      "message": "Voor {carrier} zijn geen inloggegevens ingesteld."
+    },
+    "postal_code_required": {
+      "message": "PostNL heeft de postcode van de ontvanger nodig."
+    },
+    "parcel_exists": {
+      "message": "Dit pakket wordt al gevolgd."
+    },
+    "parcel_not_found": {
+      "message": "Er wordt geen pakket gevolgd met dat trackingnummer."
     }
   }
 }

@@ -1,0 +1,56 @@
+blueprint:
+  name: Package Tracker push notification
+  description: >
+    Sends a push notification to your phone when Package Tracker reports a
+    parcel event.
+  domain: automation
+  source_url: https://github.com/ganget/HA-PackageTracker/blob/main/blueprints/automation/package_tracker/notify.yaml
+  input:
+    notify_device:
+      name: Phone
+      description: The phone (Home Assistant app) that receives the notification.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    event:
+      name: When
+      default: package_tracker_status_changed
+      selector:
+        select:
+          options:
+            - label: Any status change
+              value: package_tracker_status_changed
+            - label: Out for delivery
+              value: package_tracker_out_for_delivery
+            - label: Delivered
+              value: package_tracker_delivered
+            - label: Delivery time changed
+              value: package_tracker_eta_changed
+
+mode: queued
+max_exceeded: silent
+
+triggers:
+  - trigger: event
+    event_type: !input event
+
+actions:
+  - variables:
+      d: "{{ trigger.event.data }}"
+      kind: "{{ trigger.event.event_type }}"
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "📦 {{ d.name }}"
+    message: >-
+      {% if kind == 'package_tracker_delivered' %}Delivered
+      {% elif kind == 'package_tracker_out_for_delivery' %}Out for delivery today
+      {% elif kind == 'package_tracker_eta_changed' %}New delivery time
+      {% else %}{{ d.new_status | replace('_', ' ') | capitalize }}{% endif %}
+      {%- if d.eta and kind != 'package_tracker_delivered' %} (expected {{ as_timestamp(d.eta) | timestamp_custom('%H:%M') }}){% endif %}
+      {%- if d.description %} - {{ d.description }}{% endif %}
+    data:
+      tag: "{{ d.carrier }}-{{ d.tracking_number }}"
+      channel: Packages
+      importance: high

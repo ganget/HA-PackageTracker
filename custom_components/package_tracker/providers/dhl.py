@@ -4,9 +4,18 @@ from __future__ import annotations
 from aiohttp import ClientError, ClientSession
 from homeassistant.util import dt as dt_util
 
-from .base import NotFound, Provider, ProviderError, Status, TrackingResult
+from .base import (
+    AuthError,
+    NotFound,
+    Provider,
+    ProviderError,
+    RateLimited,
+    Status,
+    TrackingResult,
+)
 
 URL = "https://api-eu.dhl.com/track/shipments"
+SAMPLE_NUMBER = "00340434292135100186"  # from DHL's docs; only used to test the key
 
 STATUS_MAP = {
     "pre-transit": Status.PRE_TRANSIT,
@@ -19,10 +28,17 @@ STATUS_MAP = {
 
 class DHLProvider(Provider):
     name = "dhl"
+    daily_budget = 240  # free tier allows 250 calls/day; keep some headroom
 
     def __init__(self, session: ClientSession, api_key: str) -> None:
         super().__init__(session)
         self._api_key = api_key
+
+    async def validate(self) -> None:
+        try:
+            await self.track(SAMPLE_NUMBER)
+        except NotFound:
+            return  # key accepted, number just unknown
 
     async def track(self, tracking_number, postal_code=None) -> TrackingResult:
         params = {"trackingNumber": tracking_number, "language": "en"}
@@ -34,10 +50,10 @@ class DHLProvider(Provider):
             ) as resp:
                 if resp.status == 404:
                     raise NotFound(tracking_number)
-                if resp.status == 401:
-                    raise ProviderError("DHL: invalid API key")
+                if resp.status in (401, 403):
+                    raise AuthError("DHL: invalid API key")
                 if resp.status == 429:
-                    raise ProviderError("DHL: rate limit reached")
+                    raise RateLimited("DHL: rate limit reached")
                 resp.raise_for_status()
                 data = await resp.json()
         except ClientError as err:
