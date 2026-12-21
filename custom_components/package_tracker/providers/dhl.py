@@ -12,6 +12,7 @@ from .base import (
     RateLimited,
     Status,
     TrackingResult,
+    parse_eta,
 )
 
 URL = "https://api-eu.dhl.com/track/shipments"
@@ -63,6 +64,7 @@ class DHLProvider(Provider):
         if not shipments:
             raise NotFound(tracking_number)
         s = shipments[0]
+        eta, eta_has_time = parse_eta(s.get("estimatedTimeOfDelivery"))
         st = s.get("status") or {}
         address = (st.get("location") or {}).get("address") or {}
         return TrackingResult(
@@ -70,7 +72,6 @@ class DHLProvider(Provider):
             description=st.get("description") or st.get("status"),
             location=address.get("addressLocality"),
             updated=dt_util.parse_datetime(st["timestamp"]) if st.get("timestamp") else None,
-            eta=dt_util.parse_datetime(s["estimatedTimeOfDelivery"])
-            if s.get("estimatedTimeOfDelivery")
-            else None,
+            eta=eta,
+            eta_has_time=eta_has_time,
         )

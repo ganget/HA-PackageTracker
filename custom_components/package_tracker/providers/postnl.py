@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 import re
+from datetime import timedelta
 
 from aiohttp import ClientError, ClientSession
 from homeassistant.util import dt as dt_util
@@ -20,6 +21,7 @@ from .base import (
     RateLimited,
     Status,
     TrackingResult,
+    parse_eta,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -110,7 +112,11 @@ class PostNLProvider(Provider):
         if status == Status.UNKNOWN or (status == Status.IN_TRANSIT and message):
             _LOGGER.debug("PostNL status message %r mapped to %s", message, status)
         obs_desc, obs_ts = _latest_observation(item)
-        eta_raw = (item.get("eta") or {}).get("start")
+        window = item.get("eta") or {}
+        eta, eta_has_time = parse_eta(window.get("start"))
+        eta_end, _ = parse_eta(window.get("end"))
+        if eta and eta_end and eta_end - eta >= timedelta(hours=12):
+            eta_has_time = False  # a half-day "window" only tells us the day
         delivered_raw = item.get("deliveryDate")
         return TrackingResult(
             status=status,
@@ -118,5 +124,7 @@ class PostNLProvider(Provider):
             location=None,
             updated=obs_ts
             or (dt_util.parse_datetime(delivered_raw) if isinstance(delivered_raw, str) else None),
-            eta=dt_util.parse_datetime(eta_raw) if isinstance(eta_raw, str) else None,
+            eta=eta,
+            eta_has_time=eta_has_time,
+            eta_end=eta_end if eta_has_time else None,
         )

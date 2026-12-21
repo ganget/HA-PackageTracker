@@ -4,7 +4,7 @@
 
 Track your parcels from **PostNL, DHL and UPS** (and GLS/DPD through an optional aggregator) straight in Home Assistant, with a sensor per parcel, a delivery calendar and push notifications.
 
-> **Status:** v0.2.0. Tested against Home Assistant 2026.2 with a mocked carrier backend (35 tests).
+> **Status:** v0.2.1. Tested against Home Assistant 2026.2 with a mocked carrier backend (48 tests).
 > It has **not** yet been run against live carrier APIs, so check the debug log on your first real parcels.
 
 ## Install
@@ -44,7 +44,9 @@ data:
 
 ## Entities
 
-Per parcel: **Status** (enum sensor with attributes: carrier, tracking number, description, location, last event) and **Estimated delivery** (timestamp).
+Per parcel: **Status** (enum sensor with attributes: carrier, tracking number, description, location, last event) and **Estimated delivery**.
+
+**Delivery times vs. days:** carriers often know the day before they know the time. When no time is known, *Estimated delivery* and *Next delivery* show just the **date** (device class `date`, e.g. `2026-12-22`) and the calendar shows an all-day event. As soon as the carrier publishes a time or window, they switch to a timestamp. A day-only estimate stays valid for the whole day (it does not expire at midnight), and on the same day a parcel with a known time ranks before one with only a day. The attribute `time_known` tells automations which case applies.
 
 Overall: a count sensor per status, **Next delivery**, **Arriving today** (binary sensor), a **Deliveries** calendar and a **Refresh now** button.
 
@@ -114,5 +116,6 @@ The icon source is `design/icon.svg`; PNGs live in `custom_components/package_tr
 
 ## Changelog
 
+**0.2.1** – day-only delivery estimates are shown as a date instead of midnight ("in 55 minutes"); naive carrier timestamps are made timezone-aware; all-day calendar events; delivery window end exposed.
 **0.2.0** – parcels as config subentries (UI add/remove), credential validation, re-authentication and reconfigure, smart polling with budget/back-off/quiet hours, per-parcel sensors, next delivery, arriving today, calendar, refresh button, specific events, notification blueprint, diagnostics, translations (EN/NL), icon, CI, tests, optional 17TRACK fallback for GLS/DPD.
 **0.1.0** – first scaffold (DHL, UPS, PostNL).

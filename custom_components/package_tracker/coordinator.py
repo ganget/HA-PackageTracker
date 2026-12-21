@@ -66,6 +66,8 @@ def new_state() -> dict[str, Any]:
         "location": None,
         "updated": None,
         "eta": None,
+        "eta_end": None,
+        "eta_has_time": True,  # False: only the day is known
         "delivered_at": None,
         "initialized": False,  # True after the first successful poll
         "next_poll": None,
@@ -231,6 +233,8 @@ class PackageCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             location=res.location,
             updated=res.updated.isoformat() if res.updated else None,
             eta=res.eta.isoformat() if res.eta else None,
+            eta_end=res.eta_end.isoformat() if res.eta_end else None,
+            eta_has_time=res.eta_has_time,
         )
         if res.status == Status.DELIVERED and not st["delivered_at"]:
             st["delivered_at"] = now.isoformat()
@@ -256,6 +260,8 @@ class PackageCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             "description": st["description"],
             "location": st["location"],
             "eta": st["eta"],
+            "eta_has_time": st.get("eta_has_time", True),
+            "eta_end": st.get("eta_end"),
         }
         new_status = st["status"]
         if new_status != old_status:

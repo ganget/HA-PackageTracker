@@ -1,7 +1,7 @@
 """Sensors: status counts, next delivery, and per-parcel status / ETA."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -74,31 +74,63 @@ class StatusCountSensor(PackageGlobalEntity, SensorEntity):
 
 
 class NextDeliverySensor(PackageGlobalEntity, SensorEntity):
+    """Earliest expected delivery.
+
+    A timestamp when the carrier gave a time, otherwise just the day (date).
+    On the same day, a parcel with a known time sorts before a day-only one.
+    """
+
     _attr_translation_key = "next_delivery"
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: PackageCoordinator) -> None:
         super().__init__(coordinator, "next_delivery")
 
-    def _next(self) -> tuple[datetime | None, dict[str, Any] | None]:
-        horizon = dt_util.utcnow() - timedelta(hours=1)
-        best: tuple[datetime | None, dict[str, Any] | None] = (None, None)
+    def _next(self) -> tuple[dict[str, Any], datetime, bool] | None:
+        now = dt_util.utcnow()
+        today = dt_util.as_local(now).date()
+        best = None
+        best_key = None
         for p in self.coordinator.active_parcels():
             eta = dt_util.parse_datetime(p["eta"]) if p["eta"] else None
-            if eta and eta >= horizon and (best[0] is None or eta < best[0]):
-                best = (eta, p)
+            if not eta:
+                continue
+            has_time = p.get("eta_has_time", True)
+            local_day = dt_util.as_local(eta).date()
+            if has_time:
+                if eta < now - timedelta(hours=1):
+                    continue
+            elif local_day < today:  # a day-only ETA stays valid all day long
+                continue
+            key = (local_day, 0 if has_time else 1, eta)
+            if best_key is None or key < best_key:
+                best, best_key = (p, eta, has_time), key
         return best
 
     @property
-    def native_value(self) -> datetime | None:
-        return self._next()[0]
+    def device_class(self) -> SensorDeviceClass:
+        nxt = self._next()
+        return SensorDeviceClass.DATE if nxt and not nxt[2] else SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self) -> datetime | date | None:
+        nxt = self._next()
+        if not nxt:
+            return None
+        _, eta, has_time = nxt
+        return eta if has_time else dt_util.as_local(eta).date()
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        _, p = self._next()
-        if not p:
+        nxt = self._next()
+        if not nxt:
             return {}
-        return {"name": p["name"], "carrier": p["carrier"], "tracking_number": p["tracking_number"]}
+        p, _, has_time = nxt
+        return {
+            "name": p["name"],
+            "carrier": p["carrier"],
+            "tracking_number": p["tracking_number"],
+            "time_known": has_time,
+        }
 
 
 class ParcelStatusSensor(PackageParcelEntity, SensorEntity):
@@ -126,15 +158,32 @@ class ParcelStatusSensor(PackageParcelEntity, SensorEntity):
 
 
 class ParcelEtaSensor(PackageParcelEntity, SensorEntity):
+    """Expected delivery: a timestamp, or only the day when no time is known."""
+
     _attr_translation_key = "parcel_eta"
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: PackageCoordinator, subentry_id: str) -> None:
         super().__init__(coordinator, subentry_id, "eta")
 
+    def _day_only(self) -> bool:
+        p = self.parcel
+        return bool(p and p["eta"] and not p.get("eta_has_time", True))
+
     @property
-    def native_value(self) -> datetime | None:
+    def device_class(self) -> SensorDeviceClass:
+        return SensorDeviceClass.DATE if self._day_only() else SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self) -> datetime | date | None:
         p = self.parcel
         if not p or p["status"] == Status.DELIVERED or not p["eta"]:
             return None
-        return dt_util.parse_datetime(p["eta"])
+        eta = dt_util.parse_datetime(p["eta"])
+        if eta is None:
+            return None
+        return dt_util.as_local(eta).date() if self._day_only() else eta
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        p = self.parcel or {}
+        return {"time_known": p.get("eta_has_time", True), "window_end": p.get("eta_end")}

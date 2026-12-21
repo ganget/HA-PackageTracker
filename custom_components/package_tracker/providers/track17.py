@@ -21,6 +21,7 @@ from .base import (
     RateLimited,
     Status,
     TrackingResult,
+    parse_eta,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -78,12 +79,14 @@ class Track17Provider(Provider):
             event = info.get("latest_event") or {}
             eta_from = ((info.get("time_metrics") or {}).get("estimated_delivery_date") or {}).get("from")
             time_iso = event.get("time_iso")
+            eta, eta_has_time = parse_eta(eta_from)
             return TrackingResult(
                 status=STATUS_MAP.get(latest.get("status"), Status.UNKNOWN),
                 description=event.get("description"),
                 location=event.get("location"),
                 updated=dt_util.parse_datetime(time_iso) if time_iso else None,
-                eta=dt_util.parse_datetime(eta_from) if eta_from else None,
+                eta=eta,
+                eta_has_time=eta_has_time,
             )
 
         rejected = body.get("rejected") or []

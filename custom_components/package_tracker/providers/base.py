@@ -7,6 +7,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from aiohttp import ClientSession
+from homeassistant.util import dt as dt_util
 
 
 class Status(StrEnum):
@@ -26,6 +27,30 @@ class TrackingResult:
     location: str | None = None
     updated: datetime | None = None
     eta: datetime | None = None
+    eta_has_time: bool = True  # False: carrier only knows the day
+    eta_end: datetime | None = None  # end of the delivery window, if any
+
+
+def parse_eta(raw: object) -> tuple[datetime | None, bool]:
+    """Parse a carrier ETA. Returns (aware datetime, has_time).
+
+    Carriers often know only the *day*. That arrives as a bare date, a naive
+    datetime, or exactly 00:00 local time. A midnight "time" is not a real
+    delivery time, so it is flagged as day-only instead of being shown as
+    "in 55 minutes" the evening before.
+    """
+    if not isinstance(raw, str) or not raw:
+        return None, True
+    if len(raw) == 10 and (day := dt_util.parse_date(raw)):
+        return dt_util.start_of_local_day(day), False
+    parsed = dt_util.parse_datetime(raw)
+    if parsed is None:
+        return None, True
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=dt_util.get_default_time_zone())
+    local = dt_util.as_local(parsed)
+    has_time = not (local.hour == 0 and local.minute == 0 and local.second == 0)
+    return parsed, has_time
 
 
 class ProviderError(Exception):

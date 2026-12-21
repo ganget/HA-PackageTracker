@@ -48,7 +48,7 @@ actions:
       {% elif kind == 'package_tracker_out_for_delivery' %}Out for delivery today
       {% elif kind == 'package_tracker_eta_changed' %}New delivery time
       {% else %}{{ d.new_status | replace('_', ' ') | capitalize }}{% endif %}
-      {%- if d.eta and kind != 'package_tracker_delivered' %} (expected {{ as_timestamp(d.eta) | timestamp_custom('%H:%M') }}){% endif %}
+      {%- if d.eta and kind != 'package_tracker_delivered' %} (expected {% if d.eta_has_time | default(true) %}{{ as_timestamp(d.eta) | timestamp_custom('%H:%M') }}{% else %}{{ as_timestamp(d.eta) | timestamp_custom('%a %d %b') }}{% endif %}){% endif %}
       {%- if d.description %} - {{ d.description }}{% endif %}
     data:
       tag: "{{ d.carrier }}-{{ d.tracking_number }}"
