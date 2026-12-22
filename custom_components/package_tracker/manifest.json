@@ -1,12 +1,13 @@
 {
   "domain": "package_tracker",
   "name": "Package Tracker",
-  "codeowners": [
-    "@ganget"
-  ],
+  "after_dependencies": ["frontend"],
+  "categories": ["productivity_information"],
+  "codeowners": ["@ganget"],
   "config_flow": true,
+  "dependencies": ["http", "websocket_api"],
   "documentation": "https://github.com/ganget/HA-PackageTracker",
-  "integration_type": "service",
+  "integration_type": "hube",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/ganget/HA-PackageTracker/issues",
   "requirements": [],
