@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "متتبّع الطرود",
+        "description": "أضف بيانات اعتماد شركات الشحن التي تريد استخدامها. تعمل PostNL دون بيانات اعتماد. اترك الحقل فارغًا لتخطي شركة الشحن المعنية.",
+        "data": {
+          "dhl_api_key": "مفتاح API لـ DHL",
+          "ups_client_id": "معرّف عميل UPS",
+          "ups_client_secret": "الرمز السري لعميل UPS",
+          "track17_api_key": "مفتاح API لـ 17TRACK"
+        },
+        "data_description": {
+          "dhl_api_key": "مفتاح مجاني من developer.dhl.com ‏(Shipment Tracking - Unified).",
+          "ups_client_id": "من developer.ups.com ‏(Tracking API).",
+          "ups_client_secret": "من developer.ups.com.",
+          "track17_api_key": "اختياري وتجريبي. يتيح استخدام GLS وDPD عبر 17TRACK."
+        }
+      },
+      "reauth_confirm": {
+        "title": "إعادة المصادقة",
+        "description": "رفضت إحدى شركات الشحن بيانات اعتمادك. أدخل بيانات جديدة.",
+        "data": {
+          "dhl_api_key": "مفتاح API لـ DHL",
+          "ups_client_id": "معرّف عميل UPS",
+          "ups_client_secret": "الرمز السري لعميل UPS",
+          "track17_api_key": "مفتاح API لـ 17TRACK"
+        },
+        "data_description": {
+          "dhl_api_key": "مفتاح مجاني من developer.dhl.com ‏(Shipment Tracking - Unified).",
+          "ups_client_id": "من developer.ups.com ‏(Tracking API).",
+          "ups_client_secret": "من developer.ups.com.",
+          "track17_api_key": "اختياري وتجريبي. يتيح استخدام GLS وDPD عبر 17TRACK."
+        }
+      },
+      "reconfigure": {
+        "title": "تحديث بيانات الاعتماد",
+        "description": "أضف بيانات اعتماد شركات الشحن التي تريد استخدامها. تعمل PostNL دون بيانات اعتماد. اترك الحقل فارغًا لتخطي شركة الشحن المعنية.",
+        "data": {
+          "dhl_api_key": "مفتاح API لـ DHL",
+          "ups_client_id": "معرّف عميل UPS",
+          "ups_client_secret": "الرمز السري لعميل UPS",
+          "track17_api_key": "مفتاح API لـ 17TRACK"
+        },
+        "data_description": {
+          "dhl_api_key": "مفتاح مجاني من developer.dhl.com ‏(Shipment Tracking - Unified).",
+          "ups_client_id": "من developer.ups.com ‏(Tracking API).",
+          "ups_client_secret": "من developer.ups.com.",
+          "track17_api_key": "اختياري وتجريبي. يتيح استخدام GLS وDPD عبر 17TRACK."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "تم رفض بيانات الاعتماد هذه.",
+      "cannot_connect": "تعذّر الاتصال بشركة الشحن. حاول مرة أخرى لاحقًا.",
+      "ups_incomplete": "أدخل معرّف عميل UPS والرمز السري معًا."
+    },
+    "abort": {
+      "reauth_successful": "تم تحديث بيانات الاعتماد.",
+      "reconfigure_successful": "تم تحديث بيانات الاعتماد."
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "initiate_flow": {
+        "user": "إضافة طرد"
+      },
+      "entry_type": "طرد",
+      "step": {
+        "user": {
+          "title": "إضافة طرد",
+          "description": "تظهر فقط شركات الشحن التي أعددتها. تتطلب PostNL دائمًا الرمز البريدي للمستلم.",
+          "data": {
+            "carrier": "شركة الشحن",
+            "tracking_number": "رقم التتبع",
+            "postal_code": "الرمز البريدي",
+            "name": "الاسم"
+          },
+          "data_description": {
+            "postal_code": "الرمز البريدي للمستلم (مطلوب لدى PostNL واختياري لدى DHL).",
+            "name": "اسم يسهل تمييزه، مثل «حذاء جديد»."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "أدخل رقم التتبع.",
+        "postal_code_required": "تحتاج PostNL إلى الرمز البريدي للمستلم.",
+        "already_configured": "تتم متابعة هذا الطرد بالفعل."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "خيارات متتبّع الطرود",
+        "data": {
+          "keep_delivered_days": "الاحتفاظ بالطرود التي تم تسليمها لمدة (أيام)",
+          "quiet_hours": "ساعات الهدوء"
+        },
+        "data_description": {
+          "keep_delivered_days": "تُزال الطرود التي تم تسليمها بعد انقضاء هذا العدد من الأيام.",
+          "quiet_hours": "لا تستعلم من شركات الشحن بين 00:00 و06:00 بالتوقيت المحلي (مع الاستمرار في التحقق من الطرود الجديدة مرة واحدة)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "postnl": "PostNL",
+        "dhl": "DHL",
+        "ups": "UPS",
+        "gls": "GLS",
+        "dpd": "DPD"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pre_transit": {
+        "name": "قبل النقل"
+      },
+      "in_transit": {
+        "name": "قيد النقل"
+      },
+      "out_for_delivery": {
+        "name": "خرج للتوصيل"
+      },
+      "ready_for_pickup": {
+        "name": "جاهز للاستلام"
+      },
+      "delivered": {
+        "name": "تم التسليم"
+      },
+      "exception": {
+        "name": "مشكلة"
+      },
+      "next_delivery": {
+        "name": "التسليم التالي"
+      },
+      "parcel_status": {
+        "name": "الحالة",
+        "state": {
+          "pre_transit": "قبل النقل",
+          "in_transit": "قيد النقل",
+          "out_for_delivery": "خرج للتوصيل",
+          "ready_for_pickup": "جاهز للاستلام",
+          "delivered": "تم التسليم",
+          "exception": "مشكلة",
+          "unknown": "غير معروف"
+        }
+      },
+      "parcel_eta": {
+        "name": "موعد التسليم المقدّر"
+      }
+    },
+    "binary_sensor": {
+      "arriving_today": {
+        "name": "سيصل اليوم"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "عمليات التسليم"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "تحديث الآن"
+      }
+    }
+  },
+  "services": {
+    "add_package": {
+      "name": "إضافة طرد",
+      "description": "ابدأ تتبّع طرد.",
+      "fields": {
+        "carrier": {
+          "name": "شركة الشحن",
+          "description": "شركة الشحن التي ستتولى توصيله."
+        },
+        "tracking_number": {
+          "name": "رقم التتبع",
+          "description": "رقم التتبع الصادر عن شركة الشحن."
+        },
+        "postal_code": {
+          "name": "الرمز البريدي",
+          "description": "الرمز البريدي للمستلم (مطلوب لدى PostNL واختياري لدى DHL)."
+        },
+        "name": {
+          "name": "الاسم",
+          "description": "اسم يسهل تمييزه، مثل «حذاء جديد»."
+        }
+      }
+    },
+    "remove_package": {
+      "name": "Remove parcel",
+      "description": "أوقف تتبّع طرد.",
+      "fields": {
+        "tracking_number": {
+          "name": "رقم التتبع",
+          "description": "رقم التتبع الصادر عن شركة الشحن."
+        }
+      }
+    },
+    "refresh": {
+      "name": "تحديث الآن",
+      "description": "تحقّق فورًا من جميع الطرود التي لم يتم تسليمها."
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "لم يتم إعداد متتبّع الطرود."
+    },
+    "carrier_not_configured": {
+      "message": "لم يتم إعداد بيانات اعتماد لشركة الشحن {carrier}."
+    },
+    "postal_code_required": {
+      "message": "تحتاج PostNL إلى الرمز البريدي للمستلم."
+    },
+    "parcel_exists": {
+      "message": "تتم متابعة هذا الطرد بالفعل."
+    },
+    "parcel_not_found": {
+      "message": "لا يوجد طرد قيد التتبع يحمل رقم التتبع هذا."
+    }
+  }
+}

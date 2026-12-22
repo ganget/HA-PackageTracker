@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "पार्सल ट्रैकर",
+        "description": "जिन डिलीवरी कंपनियों का उपयोग करना चाहते हैं, उनके क्रेडेंशियल जोड़ें। PostNL बिना क्रेडेंशियल के काम करता है। किसी कंपनी को छोड़ने के लिए उसका फ़ील्ड खाली रखें।",
+        "data": {
+          "dhl_api_key": "DHL API कुंजी",
+          "ups_client_id": "UPS क्लाइंट ID",
+          "ups_client_secret": "UPS क्लाइंट सीक्रेट",
+          "track17_api_key": "17TRACK API कुंजी"
+        },
+        "data_description": {
+          "dhl_api_key": "developer.dhl.com से मुफ़्त कुंजी (Shipment Tracking - Unified)।",
+          "ups_client_id": "developer.ups.com से (Tracking API)।",
+          "ups_client_secret": "developer.ups.com से।",
+          "track17_api_key": "वैकल्पिक और प्रयोगात्मक। 17TRACK के ज़रिए GLS और DPD सक्षम करता है।"
+        }
+      },
+      "reauth_confirm": {
+        "title": "दोबारा प्रमाणित करें",
+        "description": "एक डिलीवरी कंपनी ने आपके क्रेडेंशियल अस्वीकार कर दिए। नए क्रेडेंशियल दर्ज करें।",
+        "data": {
+          "dhl_api_key": "DHL API कुंजी",
+          "ups_client_id": "UPS क्लाइंट ID",
+          "ups_client_secret": "UPS क्लाइंट सीक्रेट",
+          "track17_api_key": "17TRACK API कुंजी"
+        },
+        "data_description": {
+          "dhl_api_key": "developer.dhl.com से मुफ़्त कुंजी (Shipment Tracking - Unified)।",
+          "ups_client_id": "developer.ups.com से (Tracking API)।",
+          "ups_client_secret": "developer.ups.com से।",
+          "track17_api_key": "वैकल्पिक और प्रयोगात्मक। 17TRACK के ज़रिए GLS और DPD सक्षम करता है।"
+        }
+      },
+      "reconfigure": {
+        "title": "क्रेडेंशियल अपडेट करें",
+        "description": "जिन डिलीवरी कंपनियों का उपयोग करना चाहते हैं, उनके क्रेडेंशियल जोड़ें। PostNL बिना क्रेडेंशियल के काम करता है। किसी कंपनी को छोड़ने के लिए उसका फ़ील्ड खाली रखें।",
+        "data": {
+          "dhl_api_key": "DHL API कुंजी",
+          "ups_client_id": "UPS क्लाइंट ID",
+          "ups_client_secret": "UPS क्लाइंट सीक्रेट",
+          "track17_api_key": "17TRACK API कुंजी"
+        },
+        "data_description": {
+          "dhl_api_key": "developer.dhl.com से मुफ़्त कुंजी (Shipment Tracking - Unified)।",
+          "ups_client_id": "developer.ups.com से (Tracking API)।",
+          "ups_client_secret": "developer.ups.com से।",
+          "track17_api_key": "वैकल्पिक और प्रयोगात्मक। 17TRACK के ज़रिए GLS और DPD सक्षम करता है।"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "ये क्रेडेंशियल अस्वीकार कर दिए गए।",
+      "cannot_connect": "डिलीवरी कंपनी से संपर्क नहीं हो सका। बाद में फिर कोशिश करें।",
+      "ups_incomplete": "UPS क्लाइंट ID और सीक्रेट, दोनों दर्ज करें।"
+    },
+    "abort": {
+      "reauth_successful": "क्रेडेंशियल अपडेट हो गए।",
+      "reconfigure_successful": "क्रेडेंशियल अपडेट हो गए।"
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "initiate_flow": {
+        "user": "पार्सल जोड़ें"
+      },
+      "entry_type": "पार्सल",
+      "step": {
+        "user": {
+          "title": "पार्सल जोड़ें",
+          "description": "सिर्फ़ आपके द्वारा कॉन्फ़िगर की गई डिलीवरी कंपनियाँ दिखाई जाती हैं। PostNL के लिए हमेशा प्राप्तकर्ता का पिन कोड आवश्यक है।",
+          "data": {
+            "carrier": "डिलीवरी कंपनी",
+            "tracking_number": "ट्रैकिंग नंबर",
+            "postal_code": "पिन कोड",
+            "name": "नाम"
+          },
+          "data_description": {
+            "postal_code": "प्राप्तकर्ता का पिन कोड (PostNL के लिए ज़रूरी, DHL के लिए वैकल्पिक)।",
+            "name": "पहचानने में आसान नाम, जैसे \"नए जूते\"।"
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "ट्रैकिंग नंबर दर्ज करें।",
+        "postal_code_required": "PostNL के लिए प्राप्तकर्ता का पिन कोड ज़रूरी है।",
+        "already_configured": "इस पार्सल की ट्रैकिंग पहले से हो रही है।"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "पार्सल ट्रैकर विकल्प",
+        "data": {
+          "keep_delivered_days": "डिलीवर हुए पार्सल इतने दिनों तक रखें",
+          "quiet_hours": "शांत समय"
+        },
+        "data_description": {
+          "keep_delivered_days": "इतने दिनों के बाद डिलीवर हुए पार्सल हटा दिए जाएँगे।",
+          "quiet_hours": "स्थानीय समय के अनुसार 00:00 से 06:00 के बीच डिलीवरी कंपनियों से जानकारी न लें (नए पार्सल फिर भी एक बार जाँचे जाएँगे)।"
+        }
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "postnl": "PostNL",
+        "dhl": "DHL",
+        "ups": "UPS",
+        "gls": "GLS",
+        "dpd": "DPD"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pre_transit": {
+        "name": "ट्रांज़िट से पहले"
+      },
+      "in_transit": {
+        "name": "रास्ते में"
+      },
+      "out_for_delivery": {
+        "name": "डिलीवरी के लिए निकला"
+      },
+      "ready_for_pickup": {
+        "name": "पिकअप के लिए तैयार"
+      },
+      "delivered": {
+        "name": "डिलीवर हो गया"
+      },
+      "exception": {
+        "name": "समस्या"
+      },
+      "next_delivery": {
+        "name": "अगली डिलीवरी"
+      },
+      "parcel_status": {
+        "name": "स्थिति",
+        "state": {
+          "pre_transit": "ट्रांज़िट से पहले",
+          "in_transit": "रास्ते में",
+          "out_for_delivery": "डिलीवरी के लिए निकला",
+          "ready_for_pickup": "पिकअप के लिए तैयार",
+          "delivered": "डिलीवर हो गया",
+          "exception": "समस्या",
+          "unknown": "अज्ञात"
+        }
+      },
+      "parcel_eta": {
+        "name": "अनुमानित डिलीवरी"
+      }
+    },
+    "binary_sensor": {
+      "arriving_today": {
+        "name": "आज पहुँच रहा है"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "डिलीवरी"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "अभी रीफ़्रेश करें"
+      }
+    }
+  },
+  "services": {
+    "add_package": {
+      "name": "पार्सल जोड़ें",
+      "description": "पार्सल की ट्रैकिंग शुरू करें।",
+      "fields": {
+        "carrier": {
+          "name": "डिलीवरी कंपनी",
+          "description": "इसे डिलीवर करने वाली कंपनी।"
+        },
+        "tracking_number": {
+          "name": "ट्रैकिंग नंबर",
+          "description": "डिलीवरी कंपनी का ट्रैकिंग नंबर।"
+        },
+        "postal_code": {
+          "name": "पिन कोड",
+          "description": "प्राप्तकर्ता का पिन कोड (PostNL के लिए ज़रूरी, DHL के लिए वैकल्पिक)।"
+        },
+        "name": {
+          "name": "नाम",
+          "description": "पहचानने में आसान नाम, जैसे \"नए जूते\"।"
+        }
+      }
+    },
+    "remove_package": {
+      "name": "Remove parcel",
+      "description": "पार्सल की ट्रैकिंग बंद करें।",
+      "fields": {
+        "tracking_number": {
+          "name": "ट्रैकिंग नंबर",
+          "description": "डिलीवरी कंपनी का ट्रैकिंग नंबर।"
+        }
+      }
+    },
+    "refresh": {
+      "name": "अभी रीफ़्रेश करें",
+      "description": "सभी ऐसे पार्सलों की तुरंत जाँच करें जिन्हें अभी तक डिलीवर नहीं किया गया है।"
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "पार्सल ट्रैकर सेट अप नहीं है।"
+    },
+    "carrier_not_configured": {
+      "message": "{carrier} के लिए कोई क्रेडेंशियल कॉन्फ़िगर नहीं किए गए हैं।"
+    },
+    "postal_code_required": {
+      "message": "PostNL के लिए प्राप्तकर्ता का पिन कोड ज़रूरी है।"
+    },
+    "parcel_exists": {
+      "message": "इस पार्सल की ट्रैकिंग पहले से हो रही है।"
+    },
+    "parcel_not_found": {
+      "message": "इस ट्रैकिंग नंबर वाला कोई पार्सल ट्रैक नहीं हो रहा है।"
+    }
+  }
+}

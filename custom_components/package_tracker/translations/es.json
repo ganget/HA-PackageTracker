@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Seguimiento de paquetes",
+        "description": "Añade las credenciales de las empresas de transporte que quieras utilizar. PostNL funciona sin credenciales. Deja un campo vacío para omitir esa empresa.",
+        "data": {
+          "dhl_api_key": "Clave de API de DHL",
+          "ups_client_id": "ID de cliente de UPS",
+          "ups_client_secret": "Secreto de cliente de UPS",
+          "track17_api_key": "Clave de API de 17TRACK"
+        },
+        "data_description": {
+          "dhl_api_key": "Clave gratuita de developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "De developer.ups.com (Tracking API).",
+          "ups_client_secret": "De developer.ups.com.",
+          "track17_api_key": "Opcional y experimental. Habilita GLS y DPD mediante 17TRACK."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar",
+        "description": "Una empresa de transporte ha rechazado tus credenciales. Introduce unas nuevas.",
+        "data": {
+          "dhl_api_key": "Clave de API de DHL",
+          "ups_client_id": "ID de cliente de UPS",
+          "ups_client_secret": "Secreto de cliente de UPS",
+          "track17_api_key": "Clave de API de 17TRACK"
+        },
+        "data_description": {
+          "dhl_api_key": "Clave gratuita de developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "De developer.ups.com (Tracking API).",
+          "ups_client_secret": "De developer.ups.com.",
+          "track17_api_key": "Opcional y experimental. Habilita GLS y DPD mediante 17TRACK."
+        }
+      },
+      "reconfigure": {
+        "title": "Actualizar credenciales",
+        "description": "Añade las credenciales de las empresas de transporte que quieras utilizar. PostNL funciona sin credenciales. Deja un campo vacío para omitir esa empresa.",
+        "data": {
+          "dhl_api_key": "Clave de API de DHL",
+          "ups_client_id": "ID de cliente de UPS",
+          "ups_client_secret": "Secreto de cliente de UPS",
+          "track17_api_key": "Clave de API de 17TRACK"
+        },
+        "data_description": {
+          "dhl_api_key": "Clave gratuita de developer.dhl.com (Shipment Tracking - Unified).",
+          "ups_client_id": "De developer.ups.com (Tracking API).",
+          "ups_client_secret": "De developer.ups.com.",
+          "track17_api_key": "Opcional y experimental. Habilita GLS y DPD mediante 17TRACK."
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Se han rechazado estas credenciales.",
+      "cannot_connect": "No se pudo conectar con la empresa de transporte. Inténtalo de nuevo más tarde.",
+      "ups_incomplete": "Introduce el ID y el secreto de cliente de UPS."
+    },
+    "abort": {
+      "reauth_successful": "Credenciales actualizadas.",
+      "reconfigure_successful": "Credenciales actualizadas."
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "initiate_flow": {
+        "user": "Añadir paquete"
+      },
+      "entry_type": "Paquete",
+      "step": {
+        "user": {
+          "title": "Añadir paquete",
+          "description": "Solo se muestran las empresas de transporte que has configurado. PostNL siempre necesita el código postal del destinatario.",
+          "data": {
+            "carrier": "Empresa de transporte",
+            "tracking_number": "Número de seguimiento",
+            "postal_code": "Código postal",
+            "name": "Nombre"
+          },
+          "data_description": {
+            "postal_code": "Código postal del destinatario (obligatorio para PostNL y opcional para DHL).",
+            "name": "Nombre descriptivo, por ejemplo, «Zapatos nuevos»."
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "Introduce un número de seguimiento.",
+        "postal_code_required": "PostNL necesita el código postal del destinatario.",
+        "already_configured": "Este paquete ya se está siguiendo."
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de seguimiento de paquetes",
+        "data": {
+          "keep_delivered_days": "Conservar los paquetes entregados durante (días)",
+          "quiet_hours": "Horas de silencio"
+        },
+        "data_description": {
+          "keep_delivered_days": "Los paquetes entregados se eliminan después de este número de días.",
+          "quiet_hours": "No consultar a las empresas de transporte entre las 00:00 y las 06:00, hora local (los paquetes nuevos se comprueban una vez)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "postnl": "PostNL",
+        "dhl": "DHL",
+        "ups": "UPS",
+        "gls": "GLS",
+        "dpd": "DPD"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pre_transit": {
+        "name": "Antes del tránsito"
+      },
+      "in_transit": {
+        "name": "En tránsito"
+      },
+      "out_for_delivery": {
+        "name": "En reparto"
+      },
+      "ready_for_pickup": {
+        "name": "Listo para recoger"
+      },
+      "delivered": {
+        "name": "Entregado"
+      },
+      "exception": {
+        "name": "Incidencia"
+      },
+      "next_delivery": {
+        "name": "Próxima entrega"
+      },
+      "parcel_status": {
+        "name": "Estado",
+        "state": {
+          "pre_transit": "Antes del tránsito",
+          "in_transit": "En tránsito",
+          "out_for_delivery": "En reparto",
+          "ready_for_pickup": "Listo para recoger",
+          "delivered": "Entregado",
+          "exception": "Incidencia",
+          "unknown": "Desconocido"
+        }
+      },
+      "parcel_eta": {
+        "name": "Entrega estimada"
+      }
+    },
+    "binary_sensor": {
+      "arriving_today": {
+        "name": "Llega hoy"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Entregas"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Actualizar ahora"
+      }
+    }
+  },
+  "services": {
+    "add_package": {
+      "name": "Añadir paquete",
+      "description": "Comenzar a seguir un paquete.",
+      "fields": {
+        "carrier": {
+          "name": "Empresa de transporte",
+          "description": "La empresa de transporte que lo entrega."
+        },
+        "tracking_number": {
+          "name": "Número de seguimiento",
+          "description": "El número de seguimiento de la empresa de transporte."
+        },
+        "postal_code": {
+          "name": "Código postal",
+          "description": "Código postal del destinatario (obligatorio para PostNL y opcional para DHL)."
+        },
+        "name": {
+          "name": "Nombre",
+          "description": "Nombre descriptivo, por ejemplo, «Zapatos nuevos»."
+        }
+      }
+    },
+    "remove_package": {
+      "name": "Remove parcel",
+      "description": "Dejar de seguir un paquete.",
+      "fields": {
+        "tracking_number": {
+          "name": "Número de seguimiento",
+          "description": "El número de seguimiento de la empresa de transporte."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Actualizar ahora",
+      "description": "Comprobar inmediatamente todos los paquetes que aún no se han entregado."
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "El seguimiento de paquetes no está configurado."
+    },
+    "carrier_not_configured": {
+      "message": "No hay credenciales configuradas para {carrier}."
+    },
+    "postal_code_required": {
+      "message": "PostNL necesita el código postal del destinatario."
+    },
+    "parcel_exists": {
+      "message": "Este paquete ya se está siguiendo."
+    },
+    "parcel_not_found": {
+      "message": "No hay ningún paquete en seguimiento con ese número."
+    }
+  }
+}

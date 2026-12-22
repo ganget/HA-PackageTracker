@@ -1,0 +1,228 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "包裹追踪",
+        "description": "添加要使用的承运商凭据。PostNL 无需凭据即可使用。留空某个字段即可跳过相应承运商。",
+        "data": {
+          "dhl_api_key": "DHL API 密钥",
+          "ups_client_id": "UPS 客户端 ID",
+          "ups_client_secret": "UPS 客户端密钥",
+          "track17_api_key": "17TRACK API 密钥"
+        },
+        "data_description": {
+          "dhl_api_key": "可从 developer.dhl.com 免费获取（Shipment Tracking - Unified）。",
+          "ups_client_id": "从 developer.ups.com 获取（Tracking API）。",
+          "ups_client_secret": "从 developer.ups.com 获取。",
+          "track17_api_key": "可选的实验性功能。通过 17TRACK 启用 GLS 和 DPD。"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新验证",
+        "description": "承运商拒绝了你的凭据。请输入新的凭据。",
+        "data": {
+          "dhl_api_key": "DHL API 密钥",
+          "ups_client_id": "UPS 客户端 ID",
+          "ups_client_secret": "UPS 客户端密钥",
+          "track17_api_key": "17TRACK API 密钥"
+        },
+        "data_description": {
+          "dhl_api_key": "可从 developer.dhl.com 免费获取（Shipment Tracking - Unified）。",
+          "ups_client_id": "从 developer.ups.com 获取（Tracking API）。",
+          "ups_client_secret": "从 developer.ups.com 获取。",
+          "track17_api_key": "可选的实验性功能。通过 17TRACK 启用 GLS 和 DPD。"
+        }
+      },
+      "reconfigure": {
+        "title": "更新凭据",
+        "description": "添加要使用的承运商凭据。PostNL 无需凭据即可使用。留空某个字段即可跳过相应承运商。",
+        "data": {
+          "dhl_api_key": "DHL API 密钥",
+          "ups_client_id": "UPS 客户端 ID",
+          "ups_client_secret": "UPS 客户端密钥",
+          "track17_api_key": "17TRACK API 密钥"
+        },
+        "data_description": {
+          "dhl_api_key": "可从 developer.dhl.com 免费获取（Shipment Tracking - Unified）。",
+          "ups_client_id": "从 developer.ups.com 获取（Tracking API）。",
+          "ups_client_secret": "从 developer.ups.com 获取。",
+          "track17_api_key": "可选的实验性功能。通过 17TRACK 启用 GLS 和 DPD。"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "这些凭据已被拒绝。",
+      "cannot_connect": "无法连接到承运商。请稍后重试。",
+      "ups_incomplete": "请输入 UPS 客户端 ID 和客户端密钥。"
+    },
+    "abort": {
+      "reauth_successful": "凭据已更新。",
+      "reconfigure_successful": "凭据已更新。"
+    }
+  },
+  "config_subentries": {
+    "parcel": {
+      "initiate_flow": {
+        "user": "添加包裹"
+      },
+      "entry_type": "包裹",
+      "step": {
+        "user": {
+          "title": "添加包裹",
+          "description": "这里只列出已配置的承运商。PostNL 始终需要收件人的邮政编码。",
+          "data": {
+            "carrier": "承运商",
+            "tracking_number": "追踪号码",
+            "postal_code": "邮政编码",
+            "name": "名称"
+          },
+          "data_description": {
+            "postal_code": "收件人的邮政编码（PostNL 必填，DHL 可选）。",
+            "name": "便于识别的名称，例如“新鞋”。"
+          }
+        }
+      },
+      "error": {
+        "invalid_number": "请输入追踪号码。",
+        "postal_code_required": "PostNL 需要收件人的邮政编码。",
+        "already_configured": "此包裹已在追踪中。"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "包裹追踪选项",
+        "data": {
+          "keep_delivered_days": "已送达包裹保留天数",
+          "quiet_hours": "免打扰时段"
+        },
+        "data_description": {
+          "keep_delivered_days": "已送达的包裹将在指定天数后移除。",
+          "quiet_hours": "当地时间 00:00 至 06:00 期间不向承运商查询（新包裹仍会检查一次）。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "carrier": {
+      "options": {
+        "postnl": "PostNL",
+        "dhl": "DHL",
+        "ups": "UPS",
+        "gls": "GLS",
+        "dpd": "DPD"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pre_transit": {
+        "name": "运输前"
+      },
+      "in_transit": {
+        "name": "运输中"
+      },
+      "out_for_delivery": {
+        "name": "派送中"
+      },
+      "ready_for_pickup": {
+        "name": "可取件"
+      },
+      "delivered": {
+        "name": "已送达"
+      },
+      "exception": {
+        "name": "异常"
+      },
+      "next_delivery": {
+        "name": "下一次派送"
+      },
+      "parcel_status": {
+        "name": "状态",
+        "state": {
+          "pre_transit": "运输前",
+          "in_transit": "运输中",
+          "out_for_delivery": "派送中",
+          "ready_for_pickup": "可取件",
+          "delivered": "已送达",
+          "exception": "异常",
+          "unknown": "未知"
+        }
+      },
+      "parcel_eta": {
+        "name": "预计送达时间"
+      }
+    },
+    "binary_sensor": {
+      "arriving_today": {
+        "name": "今日送达"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "配送"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "立即刷新"
+      }
+    }
+  },
+  "services": {
+    "add_package": {
+      "name": "添加包裹",
+      "description": "开始追踪包裹。",
+      "fields": {
+        "carrier": {
+          "name": "承运商",
+          "description": "负责配送的承运商。"
+        },
+        "tracking_number": {
+          "name": "追踪号码",
+          "description": "承运商提供的追踪号码。"
+        },
+        "postal_code": {
+          "name": "邮政编码",
+          "description": "收件人的邮政编码（PostNL 必填，DHL 可选）。"
+        },
+        "name": {
+          "name": "名称",
+          "description": "便于识别的名称，例如“新鞋”。"
+        }
+      }
+    },
+    "remove_package": {
+      "name": "Remove parcel",
+      "description": "停止追踪包裹。",
+      "fields": {
+        "tracking_number": {
+          "name": "追踪号码",
+          "description": "承运商提供的追踪号码。"
+        }
+      }
+    },
+    "refresh": {
+      "name": "立即刷新",
+      "description": "立即检查所有尚未送达的包裹。"
+    }
+  },
+  "exceptions": {
+    "not_configured": {
+      "message": "尚未设置包裹追踪。"
+    },
+    "carrier_not_configured": {
+      "message": "尚未为 {carrier} 配置凭据。"
+    },
+    "postal_code_required": {
+      "message": "PostNL 需要收件人的邮政编码。"
+    },
+    "parcel_exists": {
+      "message": "此包裹已在追踪中。"
+    },
+    "parcel_not_found": {
+      "message": "没有正在追踪的包裹使用此追踪号码。"
+    }
+  }
+}
