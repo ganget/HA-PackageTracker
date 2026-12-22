@@ -1,6 +1,17 @@
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
+[![GH-release](https://img.shields.io/github/v/release/ganget/parcel-ha)](https://github.com/ganget/HA-PackageTracker/releases)
+[![GH-downloads](https://img.shields.io/github/downloads/ganget/HA-PackageTracker/total)](https://github.com/ganget/HA-PackageTracker/releases)
+![GH-stars](https://img.shields.io/github/stars/ganget/HA-PackageTracker?style=flat-square)
+\
+[![Python package](https://github.com/ganget/HA-PackageTracker/actions/workflows/pythonpackage.yaml/badge.svg?branch=main)](https://github.com/ganget/HA-PackageTracker/actions/workflows/pythonpackage.yaml)
+[![Validate with hassfest](https://github.com/ganget/HA-PackageTracker/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/ganget/HA-PackageTracker/actions/workflows/hassfest.yaml)
+[![HACS Action](https://github.com/ganget/HA-PackageTracker/actions/workflows/validate.yaml/badge.svg?branch=main)](https://github.com/ganget/HA-PackageTracker/actions/workflows/validate.yaml)
+[![Latest Commit](https://badgen.net/github/last-commit/ganget/HA-PackageTracker/main)](https://github.com/ganget/HA-PackageTracker/commit/HEAD)
+
 <p align="center"><img src="custom_components/package_tracker/brand/icon@2x.png" width="160" alt="Package Tracker"></p>
 
 # Package Tracker for Home Assistant
+====================================
 
 Track your parcels from **PostNL, DHL and UPS** (and GLS/DPD through an optional aggregator) straight in Home Assistant, with a sensor per parcel, a delivery calendar and push notifications.
 
